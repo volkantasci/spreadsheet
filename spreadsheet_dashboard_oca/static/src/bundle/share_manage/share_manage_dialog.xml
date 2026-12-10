@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <templates xml:space="preserve">
     <t t-name="spreadsheet_dashboard_oca.ShareManageDialog">
-        <Dialog title="props.title" size="'lg'">
-            <p t-if="!state.shares.length" class="text-muted mb-0">
+        <Dialog title="this.props.title" size="'lg'">
+            <p t-if="!this.state.shares.length" class="text-muted mb-0">
                 No shares yet.
             </p>
             <table t-else="" class="table table-sm mb-0 align-middle">
@@ -16,7 +16,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr t-foreach="state.shares" t-as="share" t-key="share.id">
+                    <tr t-foreach="this.state.shares" t-as="share" t-key="share.id">
                         <td t-esc="share.name" />
                         <td
                             class="o_field_widget o_readonly_modifier o_field_CopyClipboardChar"
@@ -26,7 +26,7 @@
                                 <ShareLinkCopyButton
                                     content="share.full_url"
                                     className="'o_btn_char_copy btn-sm'"
-                                    successText="copiedText"
+                                    successText="this.copiedText"
                                     icon="'fa-clipboard'"
                                 />
                             </div>
@@ -36,7 +36,7 @@
                         <td class="text-end">
                             <button
                                 class="btn btn-sm btn-danger"
-                                t-att-disabled="state.revoking === share.id"
+                                t-att-disabled="this.state.revoking === share.id"
                                 t-on-click="() => this.onRevoke(share)"
                             >
                                     Revoke
@@ -46,7 +46,10 @@
                 </tbody>
             </table>
             <t t-set-slot="footer">
-                <button class="btn btn-primary" t-on-click="props.close">Close</button>
+                <button
+                    class="btn btn-primary"
+                    t-on-click="this.props.close"
+                >Close</button>
             </t>
         </Dialog>
     </t>
