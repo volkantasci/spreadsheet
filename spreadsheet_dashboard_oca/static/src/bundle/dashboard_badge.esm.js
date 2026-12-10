@@ -1,4 +1,4 @@
-import {onWillStart, useState} from "@odoo/owl";
+import {onWillStart, proxy} from "@odoo/owl";
 import {SpreadsheetDashboardAction} from "@spreadsheet_dashboard/bundle/dashboard_action/dashboard_action";
 import {patch} from "@web/core/utils/patch";
 import {useBus} from "@web/core/utils/hooks";
@@ -6,7 +6,7 @@ import {useBus} from "@web/core/utils/hooks";
 patch(SpreadsheetDashboardAction.prototype, {
     setup() {
         super.setup();
-        this.shareCounts = useState({});
+        this.shareCounts = proxy({});
         onWillStart(async () => {
             await this._loadShareCounts();
         });

@@ -1,16 +1,20 @@
 import {
+    assignDialogTestEnv,
     contains,
-    makeDialogMockEnv,
+    getMockEnv,
     mountWithCleanup,
+    onRpc,
     patchWithCleanup,
 } from "@web/../tests/web_test_helpers";
 import {describe, expect, test} from "@odoo/hoot";
-import {browser} from "@web/core/browser/browser";
 
-import {ShareManageDialog} from "@spreadsheet_dashboard_oca/bundle/share_manage/share_manage_dialog.esm";
 import {ShareLinkCopyButton} from "@spreadsheet_dashboard_oca/bundle/share_manage/share_link_copy_button.esm";
+import {ShareManageDialog} from "@spreadsheet_dashboard_oca/bundle/share_manage/share_manage_dialog.esm";
+import {browser} from "@web/core/browser/browser";
+import {defineMailModels} from "@mail/../tests/mail_test_helpers";
 
 describe.current.tags("desktop");
+defineMailModels();
 
 const SHARES = [
     {
@@ -29,20 +33,11 @@ const SHARES = [
     },
 ];
 
-async function mountDialog(env, {shares = SHARES} = {}) {
-    patchWithCleanup(env.services.orm, {
-        async call(model, method) {
-            if (method === "action_get_dashboard_shares") {
-                return shares;
-            }
-            if (method === "action_unshare") {
-                return true;
-            }
-            throw new Error(`Unexpected method: ${method}`);
-        },
-    });
+async function mountDialog({shares = SHARES} = {}) {
+    onRpc("spreadsheet.dashboard.share", "action_get_dashboard_shares", () => shares);
+    onRpc("spreadsheet.dashboard.share", "action_unshare", () => true);
+    assignDialogTestEnv();
     await mountWithCleanup(ShareManageDialog, {
-        env,
         props: {
             dashboardId: 3,
             title: "DeepSeek API Giderleri - Manage shares",
@@ -51,27 +46,24 @@ async function mountDialog(env, {shares = SHARES} = {}) {
 }
 
 test("renders the share list", async () => {
-    const env = await makeDialogMockEnv();
-    await mountDialog(env);
+    await mountDialog();
     expect(".modal-header").toHaveText(/Manage shares/);
     expect("tbody tr").toHaveCount(2);
-    expect("tbody tr").toHaveText(/Raoul/);
-    expect("tbody tr").toHaveText(/Bob/);
-    expect("tbody tr").toHaveText(/dashboard\/share\/1\/token1/);
+    expect("tbody tr:first-child").toHaveText(/Raoul/);
+    expect("tbody tr:last-child").toHaveText(/Bob/);
+    expect("tbody tr:first-child").toHaveText(/dashboard\/share\/1\/token1/);
 });
 
 test("shows empty state when there are no shares", async () => {
-    const env = await makeDialogMockEnv();
-    await mountDialog(env, {shares: []});
+    await mountDialog({shares: []});
     expect("tbody").toHaveCount(0);
-    expect("body").toHaveText(/No shares yet/);
+    expect(".modal-body").toHaveText(/No shares yet/);
 });
 
 test("revoke removes the row and notifies the badge", async () => {
-    const env = await makeDialogMockEnv();
     let busEvents = 0;
-    env.bus.addEventListener("dashboards-shares-updated", () => busEvents++);
-    await mountDialog(env);
+    await mountDialog();
+    getMockEnv().bus.addEventListener("dashboards-shares-updated", () => busEvents++);
     expect("tbody tr").toHaveCount(2);
     await contains(".btn-danger").click();
     expect("tbody tr").toHaveCount(1);

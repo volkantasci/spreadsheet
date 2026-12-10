@@ -6,8 +6,8 @@
     >
         <xpath expr="//div[hasclass('o_dashboard_name')]" position="inside">
             <span
-                t-if="shareCounts[dashboard.data.id]"
-                t-esc="shareCounts[dashboard.data.id]"
+                t-if="this.shareCounts[dashboard.data.id]"
+                t-esc="this.shareCounts[dashboard.data.id]"
                 class="badge text-bg-secondary ms-1"
                 title="Active shares"
             />
@@ -19,8 +19,8 @@
     >
         <xpath expr="//div[hasclass('mx-auto')]" position="inside">
             <span
-                t-if="shareCounts[loader.getActiveDashboard().data.id]"
-                t-esc="shareCounts[loader.getActiveDashboard().data.id]"
+                t-if="this.shareCounts[this.loader.getActiveDashboard().data.id]"
+                t-esc="this.shareCounts[this.loader.getActiveDashboard().data.id]"
                 class="badge text-bg-secondary ms-1"
                 title="Active shares"
             />

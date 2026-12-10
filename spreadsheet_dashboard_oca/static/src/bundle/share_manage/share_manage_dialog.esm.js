@@ -1,4 +1,4 @@
-import {Component, onWillStart, useState} from "@odoo/owl";
+import {Component, onWillStart, proxy, t, useProps} from "@odoo/owl";
 import {Dialog} from "@web/core/dialog/dialog";
 import {_t} from "@web/core/l10n/translation";
 import {useService} from "@web/core/utils/hooks";
@@ -8,16 +8,16 @@ import {ShareLinkCopyButton} from "./share_link_copy_button.esm";
 export class ShareManageDialog extends Component {
     static template = "spreadsheet_dashboard_oca.ShareManageDialog";
     static components = {ShareLinkCopyButton, Dialog};
-    static props = {
-        dashboardId: {type: Number},
-        title: {type: String},
-        close: {type: Function, optional: true},
-    };
+    props = useProps({
+        dashboardId: t.number(),
+        title: t.string(),
+        close: t.function().optional(),
+    });
 
     setup() {
         this.copiedText = _t("Copied");
         this.orm = useService("orm");
-        this.state = useState({shares: [], revoking: 0});
+        this.state = proxy({shares: [], revoking: 0});
         onWillStart(async () => {
             await this._loadShares();
         });
